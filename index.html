@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mood Check-In</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F0F4F8;
+    --card: #ffffff;
+    --primary: #5B7FA6;
+    --primary-dark: #3D5A80;
+    --accent: #98C1D9;
+    --text: #2d3748;
+    --text-muted: #718096;
+    --border: #e2e8f0;
+    --track: #CBD5E0;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  /* Timing selector */
+  .timing-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .timing-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .timing-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .timing-btn {
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: inherit;
+  }
+  .timing-btn:hover { border-color: var(--accent); color: var(--primary); }
+  .timing-btn.selected {
+    border-color: var(--primary);
+    background: #EBF2F9;
+    color: var(--primary-dark);
+  }
+
+  /* Name field */
+  .name-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .name-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .name-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fafafa;
+    transition: border-color 0.2s;
+  }
+  .name-card input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+  }
+
+  /* Question cards */
+  .q-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px 24px 26px;
+    margin-bottom: 14px;
+    transition: box-shadow 0.2s;
+  }
+  .q-card:focus-within {
+    box-shadow: 0 0 0 2px var(--accent);
+    border-color: var(--accent);
+  }
+
+  .q-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  /* Slider track */
+  .slider-wrap {
+    position: relative;
+    padding: 0 4px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--track);
+    outline: none;
+    cursor: pointer;
+    margin: 8px 0 12px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:active {
+    background: var(--primary-dark);
+    transform: scale(1.15);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid white;
+    cursor: pointer;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    padding: 0 2px;
+  }
+
+  /* Emoji display */
+  .emoji-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+    min-height: 44px;
+    align-items: center;
+  }
+  .mood-emoji {
+    font-size: 36px;
+    transition: all 0.2s ease;
+    display: inline-block;
+  }
+
+  /* Submit */
+  .submit-wrap {
+    text-align: center;
+    padding: 10px 0 0;
+  }
+  .submit-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 16px 52px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+    max-width: 320px;
+  }
+  .submit-btn:hover { background: var(--primary-dark); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #a0aec0; cursor: not-allowed; }
+
+  #status-msg {
+    margin-top: 14px;
+    font-size: 14px;
+    min-height: 20px;
+    color: #c0392b;
+  }
+
+  /* Thank you */
+  #thankyou {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #thankyou .ty-emoji { font-size: 56px; margin-bottom: 16px; }
+  #thankyou h2 { font-size: 24px; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px; }
+  #thankyou p { font-size: 15px; color: var(--text-muted); line-height: 1.7; max-width: 340px; margin: 0 auto; }
+
+  /* Config notice */
+  .config-notice {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #795548;
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+  .config-notice strong { color: #5d4037; }
+  .config-notice code { background: #fff3cd; border-radius: 4px; padding: 1px 5px; font-size: 12px; font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1>Mood Check-In</h1>
+    <p>Take a moment to reflect on how you're feeling <strong>right now</strong>. There are no right or wrong answers.</p>
+  </div>
+
+  <!-- ⚙️ SETUP NOTICE -->
+ 
+
+  <form id="mood-form" novalidate>
+
+    <!-- Timing -->
+    <div class="timing-card">
+      <label>When are you completing this?</label>
+      <div class="timing-btns">
+        <button type="button" class="timing-btn" data-val="Before group">⏱ Before group</button>
+        <button type="button" class="timing-btn" data-val="After group">✅ After group</button>
+      </div>
+      <input type="hidden" name="timing" id="timing-val">
+    </div>
+
+    <!-- Name -->
+    <div class="name-card">
+      <label for="p-name">Your name</label>
+      <input type="text" id="p-name" name="name" placeholder="First name or initials">
+    </div>
+
+    <!-- Questions -->
+    <div id="questions-wrap"></div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="submit-btn" id="submit-btn">Submit</button>
+      <div id="status-msg"></div>
+    </div>
+
+  </form>
+
+  <div id="thankyou">
+    <div class="ty-emoji">🌿</div>
+    <h2>Thank you!</h2>
+    <p>Your check-in has been recorded. See you in the group!</p>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  { name: "nervous",     label: "Feeling nervous, anxious, or on edge",             lo: "Not at all",          hi: "Very much so",         emojis: ["😌","🙂","😐","😟","😰"] },
+  { name: "worried",     label: "Feeling worried or out of control",                 lo: "Not at all",          hi: "Very much so",         emojis: ["😌","🙂","😐","😟","😨"] },
+  { name: "relaxed",     label: "Feeling relaxed",                                   lo: "Not relaxed",         hi: "Very relaxed",         emojis: ["😣","😟","😐","🙂","😌"] },
+  { name: "restless",    label: "Feeling restless or hard to sit still",             lo: "Very calm",           hi: "Very restless",        emojis: ["😌","🙂","😐","😬","🤸"] },
+  { name: "racing",      label: "Mind is racing",                                    lo: "Mind is clear",       hi: "Racing thoughts",      emojis: ["😌","🙂","😐","🤔","🌀"] },
+  { name: "irritable",   label: "Feeling easily annoyed or irritable",               lo: "Not at all",          hi: "Very irritable",       emojis: ["😌","🙂","😐","😤","😠"] },
+  { name: "down",        label: "Feeling down, depressed, or hopeless",              lo: "Not at all",          hi: "Very much so",         emojis: ["😁","🙂","😐","😔","😞"] },
+  { name: "tired",       label: "Feeling tired or having little energy",             lo: "Full of energy",      hi: "Completely drained",   emojis: ["⚡","🙂","😐","😴","🪫"] },
+  { name: "concentrate", label: "Trouble concentrating",                             lo: "Fully focused",       hi: "Cannot concentrate",   emojis: ["🎯","🙂","😐","😵","🌫️"] },
+];
+
+const wrap = document.getElementById('questions-wrap');
+
+questions.forEach((q, i) => {
+  const div = document.createElement('div');
+  div.className = 'q-card';
+  div.innerHTML = `
+    <div class="q-label">${i + 1}. ${q.label}</div>
+    <div class="emoji-row"><span class="mood-emoji" id="em-${q.name}">${q.emojis[0]}</span></div>
+    <div class="slider-wrap">
+      <input type="range" min="0" max="10" value="0" step="1"
+             name="${q.name}" id="sl-${q.name}"
+             aria-label="${q.label}">
+      <div class="slider-labels">
+        <span>${q.lo}</span>
+        <span>${q.hi}</span>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(div);
+
+  const slider = div.querySelector(`#sl-${q.name}`);
+  const emojiEl = div.querySelector(`#em-${q.name}`);
+
+  function updateEmoji() {
+    const v = parseInt(slider.value);
+    const idx = Math.round(v / 10 * (q.emojis.length - 1));
+    emojiEl.textContent = q.emojis[idx];
+    emojiEl.style.transform = `scale(${0.9 + v / 10 * 0.3})`;
+    const pct = v / 10 * 100;
+    slider.style.background = `linear-gradient(to right, #5B7FA6 ${pct}%, #CBD5E0 ${pct}%)`;
+  }
+  updateEmoji();
+  slider.addEventListener('input', updateEmoji);
+});
+
+// Timing buttons
+document.querySelectorAll('.timing-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.timing-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('timing-val').value = btn.dataset.val;
+  });
+});
+
+// Collect data
+function collectData() {
+  const data = { submitted_at: new Date().toLocaleString() };
+  document.querySelectorAll('input[name], textarea[name]').forEach(el => {
+    if (el.name) data[el.name] = el.value;
+  });
+  return data;
+}
+
+function formatEmail(data) {
+  const lines = ['=== MOOD CHECK-IN ===', 'Submitted: ' + data.submitted_at, ''];
+  lines.push('Name: ' + (data.name || '—'));
+  lines.push('Timing: ' + (data.timing || '—'));
+  lines.push('');
+  lines.push('--- SCORES (0 = low, 10 = high) ---');
+  questions.forEach(q => {
+    lines.push(q.label + ': ' + (data[q.name] || '0') + '/10');
+  });
+  return lines.join('\n');
+}
+
+// Submit
+document.getElementById('mood-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  const status = document.getElementById('status-msg');
+  const data = collectData();
+
+  if (!data.timing) {
+    status.textContent = 'Please select Before or After group.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  status.textContent = '';
+
+  // ── EmailJS ──────────────────────────────────────────────
+  const EMAILJS_SERVICE_ID  = 'service_zgyd0sk';
+  const EMAILJS_TEMPLATE_ID = 'template_vkw2hgi';
+  const EMAILJS_PUBLIC_KEY  = 'UFPn4qBzBYezK2E60';
+
+  // ── Google Sheets ─────────────────────────────────────────
+  // You can reuse the same Apps Script Web App URL from the wellbeing survey,
+  // OR create a new Google Sheet with a new deployment — your choice.
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzf14IbPAOt1AP0bED5Rib8_NksAvET0xcA1r4oYDyy2jzmJI2k_pVlZqm0C6QCj-D8/exec';
+
+  const configured = EMAILJS_SERVICE_ID !== 'YOUR_SERVICE_ID' || GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL';
+
+  if (!configured) {
+    btn.disabled = false;
+    btn.textContent = 'Submit';
+    status.textContent = '⚠️ Please configure EmailJS and Google Sheets first (see yellow box).';
+    return;
+  }
+
+  let ok = false;
+
+  if (EMAILJS_SERVICE_ID !== 'YOUR_SERVICE_ID') {
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        participant_name: data.name || 'Participant',
+        message: formatEmail(data),
+        submitted_at: data.submitted_at,
+      }, EMAILJS_PUBLIC_KEY);
+      ok = true;
+    } catch(err) { console.error('EmailJS:', err); }
+  }
+
+  if (GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL') {
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      ok = true;
+    } catch(err) { console.error('Sheets:', err); }
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Submit';
+
+  if (ok) {
+    document.getElementById('mood-form').style.display = 'none';
+    document.getElementById('thankyou').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    status.textContent = 'Something went wrong — please try again.';
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</body>
+</html>

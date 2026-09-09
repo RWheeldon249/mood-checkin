@@ -281,20 +281,10 @@
 
   <form id="mood-form" novalidate>
 
-    <!-- Timing -->
-    <div class="timing-card">
-      <label>When are you completing this?</label>
-      <div class="timing-btns">
-        <button type="button" class="timing-btn" data-val="Before group">⏱ Before group</button>
-        <button type="button" class="timing-btn" data-val="After group">✅ After group</button>
-      </div>
-      <input type="hidden" name="timing" id="timing-val">
-    </div>
-
     <!-- Name -->
     <div class="name-card">
       <label for="p-name">Your name</label>
-      <input type="text" id="p-name" name="name" placeholder="First name or initials">
+      <input type="text" id="p-name" name="name" placeholder="Full Name">
     </div>
 
     <!-- Questions -->
@@ -399,11 +389,6 @@ document.getElementById('mood-form').addEventListener('submit', async function(e
   const btn = document.getElementById('submit-btn');
   const status = document.getElementById('status-msg');
   const data = collectData();
-
-  if (!data.timing) {
-    status.textContent = 'Please select Before or After group.';
-    return;
-  }
 
   btn.disabled = true;
   btn.textContent = 'Submitting…';
